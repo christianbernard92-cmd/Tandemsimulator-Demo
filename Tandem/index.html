@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tandem</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="world"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-left">
+    <div id="hudClock" class="hud-chip">🌙 21:00</div>
+    <button id="hudChapter" class="hud-chip hud-btn">📖</button>
+    <div id="hudMojo" class="hud-chip">❤️ —</div>
+    <div id="hudSchwips" class="hud-chip hidden">🍺 <span id="schwipsBar"><i></i></span></div>
+    <div id="hudBoost" class="hud-chip hud-boost hidden"></div>
+  </div>
+  <!-- Zentrale, große Renommee- & Tandem-Stufen-Anzeige -->
+  <div id="hudRenown">
+    <div class="hr-box hr-ren">
+      <span class="hr-ico">⭐</span>
+      <div class="hr-prog-wrap">
+        <span class="hr-cap">Renommee</span>
+        <div class="hr-bar"><i id="hrRenBar"></i></div>
+        <span id="hrRenVal" class="hr-vals">0/60</span>
+      </div>
+    </div>
+    <div class="hr-box hr-tan">
+      <span class="hr-ico">🏛️</span>
+      <span class="hr-cap">Stufe</span>
+      <span id="hrTanLvl">1</span>
+      <span class="hr-cap hr-title" id="hrTanTitle"></span>
+    </div>
+  </div>
+  <div class="hud-right">
+    <div id="hudCoins" class="hud-chip">🪙 0</div>
+    <button id="hudQuests" class="hud-chip hud-btn">📜</button>
+    <button id="hudStats" class="hud-chip hud-btn">📊</button>
+    <button id="hudMusic" class="hud-chip hud-btn">🎵</button>
+  </div>
+</div>
+
+<!-- Event-Banner -->
+<div id="eventBanner" class="hidden">
+  <span id="ebIcon">🍻</span>
+  <div><b id="ebName"></b><div id="ebText"></div></div>
+</div>
+<div id="hint" class="hidden"></div>
+<button id="actionBtn" class="hidden">★</button>
+<div id="toasts"></div>
+<!-- Dauerhafte Anzeige laufender aktiver Quests am rechten Rand -->
+<div id="questTracker" class="hidden"></div>
+
+<!-- Demo: permanenter Badge (immer sichtbar) -->
+<div id="demoBadge">🧪 Demo-Version</div>
+
+<!-- Demo: Feedback & Bug-Melde-Button (immer sichtbar) -->
+<a id="reportBtn" href="https://docs.google.com/forms/d/e/1FAIpQLSe0OqdyONygFkFRkbyPocX08XG5I2FKoJSD1PLxPcU9ETAdiA/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" title="Feedback & Bug melden">📢</a>
+
+<!-- Startmenü -->
+<div id="ovStart" class="overlay hidden">
+  <div class="panel start-panel">
+    <h1 class="game-title">TANDEM</h1>
+    <p class="subtitle">Das letzte Tandem im alten Wasserturm. 21:00 – 03:00.</p>
+    <p class="plot">Die Stadt will den Laden dichtmachen. 🏚️<br>
+    Werde Stammgast, gewinne die Leute für dich, lern ihre Tricks –<br>
+    und mach das Tandem Donnerstag für Donnerstag zur <b>Legende</b>, bevor es zu spät ist. 🍻</p>
+    <div class="demo-welcome">
+      <b>Willkommen bei der Demo Version vom Tandem Simulator.</b><br>
+      Bitte bringe deine Verbesserungsvorschläge über die Ingame-Funktion ein, um das Spiel zu verbessern.
+    </div>
+    <button id="btnContinue" class="big-btn hidden">▶ Weiterspielen</button>
+    <button id="btnNew" class="big-btn">✦ Neues Spiel</button>
+  </div>
+</div>
+
+<!-- Charakter-Editor -->
+<div id="ovCreator" class="overlay hidden">
+  <div class="panel creator-panel">
+    <div class="creator-head">
+      <button id="ccDice" class="icon-btn" title="Zufall">🎲</button>
+      <h2>Charakter erstellen</h2>
+    </div>
+    <div class="creator-body">
+      <div class="creator-left">
+        <div class="preview-frame">
+          <canvas id="ccPreview" width="96" height="120"></canvas>
+        </div>
+        <div class="preview-arrows">
+          <button id="ccTurnL" class="icon-btn">◀</button>
+          <button id="ccTurnR" class="icon-btn">▶</button>
+        </div>
+      </div>
+      <div class="creator-right">
+        <label class="cc-label">Name
+          <input id="ccName" type="text" maxlength="14" placeholder="Dein Name" autocomplete="off">
+        </label>
+        <div class="cc-row">
+          <span class="cc-label">Frisur</span>
+          <div class="cc-cycle">
+            <button id="ccHairL" class="icon-btn">◀</button>
+            <span id="ccHairName">Kurz</span>
+            <button id="ccHairR" class="icon-btn">▶</button>
+          </div>
+        </div>
+        <div class="cc-row"><span class="cc-label">Haut</span><div id="swSkin" class="swatches"></div></div>
+        <div class="cc-row"><span class="cc-label">Haare</span><div id="swHair" class="swatches"></div></div>
+        <div class="cc-row"><span class="cc-label">Shirt</span><div id="swShirt" class="swatches"></div></div>
+        <div class="cc-row"><span class="cc-label">Hose</span><div id="swPants" class="swatches"></div></div>
+      </div>
+    </div>
+    <div class="creator-foot">
+      <button id="ccOk" class="big-btn">OK – Los geht's!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Kampf-Cutscene (Pokémon-Stil, hinter dem Duell-Dialog) -->
+<div id="ovBattle" class="hidden"><canvas id="battleCanvas"></canvas></div>
+
+<!-- Generischer Dialog -->
+<div id="ovDialog" class="overlay hidden">
+  <div class="panel dialog-panel" id="dialogPanel"></div>
+</div>
+
+<!-- Tischtennis -->
+<div id="ovPong" class="overlay hidden">
+  <div class="panel mini-panel">
+    <div class="mini-head"><span>🏓 Tischtennis – bis 5 Punkte</span><button class="icon-btn mini-close" data-close="pong">✕</button></div>
+    <canvas id="pongCanvas" width="220" height="300"></canvas>
+    <div class="mini-foot">← → oder Finger/Maus bewegen</div>
+  </div>
+</div>
+
+<!-- Kicker -->
+<div id="ovKicker" class="overlay hidden">
+  <div class="panel mini-panel">
+    <div class="mini-head"><span>⚽ Kicker – 5 Schüsse</span><button class="icon-btn mini-close" data-close="kicker">✕</button></div>
+    <canvas id="kickerCanvas" width="280" height="200"></canvas>
+    <div class="mini-foot">Leertaste / Tippen im grünen Bereich!</div>
+  </div>
+</div>
+
+<!-- Tetris -->
+<div id="ovTetris" class="overlay hidden">
+  <div class="panel mini-panel">
+    <div class="mini-head"><span>🕹️ Tetris</span><button class="icon-btn mini-close" data-close="tetris">✕</button></div>
+    <div class="tetris-row">
+      <canvas id="tetCanvas" width="140" height="280"></canvas>
+      <div class="tetris-side">
+        <div class="tet-label">Nächster</div>
+        <canvas id="tetNext" width="56" height="56"></canvas>
+        <div class="tet-label">Hold [C]</div>
+        <canvas id="tetHold" width="56" height="56"></canvas>
+        <div class="tet-label">Punkte</div>
+        <div id="tetScore" class="tet-num">0</div>
+        <div class="tet-label">Linien</div>
+        <div id="tetLines" class="tet-num">0</div>
+        <div class="tet-label">🏆 Rekord</div>
+        <div id="tetBest" class="tet-num">0</div>
+      </div>
+    </div>
+    <div class="touch-row">
+      <button data-t="left">◀</button>
+      <button data-t="rot">⟳</button>
+      <button data-t="right">▶</button>
+      <button data-t="down">▼</button>
+      <button data-t="drop">⤓</button>
+      <button data-t="hold">⇄</button>
+    </div>
+  </div>
+</div>
+
+<!-- Darts -->
+<div id="ovDarts" class="overlay hidden">
+  <div class="panel mini-panel">
+    <div class="mini-head"><span>🎯 Darts – 3 Würfe</span><button class="icon-btn mini-close" data-close="darts">✕</button></div>
+    <canvas id="dartsCanvas" width="240" height="240"></canvas>
+    <div class="mini-foot">Leertaste / Tippen zum Werfen!</div>
+  </div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/world.js"></script>
+<script src="js/outside.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/achievements.js"></script>
+<script src="js/events.js"></script>
+<script src="js/upgrades.js"></script>
+<script src="js/minigames.js"></script>
+<script src="js/tetris.js"></script>
+<script src="js/npcs.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/story.js"></script>
+<script src="js/creator.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
