@@ -423,6 +423,102 @@ button { font-family: inherit; font-weight: bold; }
   .game-title { font-size: 34px; }
 }
 
+/* ===== Mobile-Optimierung (Handy ≤ 480px) ===== */
+@media (max-width: 480px) {
+
+  /* HUD-Container: 2 Reihen am unteren Rand */
+  #hud {
+    top: auto;
+    bottom: max(74px, calc(env(safe-area-inset-bottom) + 74px));
+    padding: 0 6px;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Jede Reihe zentriert */
+  .hud-left, .hud-right {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  /* Renommee + Tandem-Stufe: oben verankern, unabhängig vom HUD-Container */
+  #hudRenown {
+    position: fixed;
+    top: max(8px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* Chips kompakt */
+  .hud-chip { font-size: 10px; padding: 3px 6px; border-width: 2px; }
+  #hudBoost { font-size: 9px; }
+
+  /* Hint-Text über den 2 HUD-Reihen */
+  #hint {
+    white-space: normal;
+    text-align: center;
+    max-width: calc(100vw - 40px);
+    font-size: 12px;
+    bottom: 150px;
+  }
+
+  /* Action- & Report-Button kleiner */
+  #actionBtn { width: 52px; height: 52px; font-size: 20px; right: 10px; bottom: max(16px, env(safe-area-inset-bottom)); }
+  #reportBtn { width: 52px; height: 52px; font-size: 18px; bottom: max(16px, env(safe-area-inset-bottom)); }
+
+  /* Start-Bildschirm */
+  .game-title { font-size: 28px; letter-spacing: 4px; margin-bottom: 4px; }
+  .subtitle { font-size: 12px; margin-bottom: 6px; }
+  .plot { font-size: 11px; line-height: 1.45; margin-bottom: 10px; }
+  .demo-welcome { font-size: 11px; padding: 8px 10px; margin-bottom: 8px; }
+  .big-btn { font-size: 15px; padding: 11px 14px; margin-top: 8px; }
+  .start-panel { min-width: unset; }
+
+  /* Creator – Vorschau und Optionen untereinander */
+  .creator-body { flex-direction: column; align-items: center; }
+  .creator-right { min-width: unset; width: 100%; }
+  #ccPreview { width: 100px; height: 125px; }
+
+  /* Dialog – kein festes Minimum, volle Breite */
+  .dialog-panel { min-width: unset; max-width: 96vw; }
+  .dialog-panel .dlg-text { font-size: 13px; }
+  .dlg-choice { font-size: 13px; padding: 10px 12px; }
+  .dlg-choice .sub { font-size: 10px; }
+
+  /* Panel allgemein */
+  .panel { padding: 14px; max-height: 86vh; }
+
+  /* Toasts schmaler */
+  #toasts { max-width: min(50vw, 170px); top: 70px; }
+  .toast { font-size: 11px; padding: 5px 9px; }
+
+  /* Tetris Touch-Buttons – größer für Finger */
+  .touch-row button { width: 48px; height: 46px; font-size: 17px; }
+
+  /* Quest-Tracker – schmaler, weiter nach oben */
+  #questTracker { width: min(38vw, 130px); right: 6px; }
+  #questTracker .qt-row { font-size: 10px; padding: 3px 5px; }
+  #questTracker .qt-row b { font-size: 11px; }
+
+  /* Event-Banner */
+  #eventBanner { font-size: 13px; padding: 8px 12px; top: 70px; }
+  #eventBanner #ebIcon { font-size: 20px; }
+}
+
+/* ===== Querformat auf Handy ===== */
+@media (max-height: 420px) and (orientation: landscape) {
+  .hud-chip { font-size: 10px; padding: 3px 6px; }
+  #hudRenown { transform: translateX(-50%) scale(0.85); transform-origin: top center; }
+  #actionBtn { width: 46px; height: 46px; font-size: 18px; bottom: 8px; right: 8px; }
+  #reportBtn { width: 46px; height: 46px; font-size: 16px; bottom: 8px; left: 8px; }
+  .panel { padding: 10px; max-height: 82vh; }
+  .dialog-panel .dlg-text { font-size: 12px; }
+  .big-btn { padding: 8px 12px; font-size: 14px; }
+  #demoBadge { font-size: 9px; padding: 2px 0; }
+}
+
 /* ===== Demo-Version ===== */
 #demoBadge {
   position: fixed;
